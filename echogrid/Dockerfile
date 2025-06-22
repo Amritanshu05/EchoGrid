@@ -27,4 +27,6 @@ WORKDIR /app
 
 COPY --from=builder /app/target/release/echo_grid /app/echo_grid
 
+EXPOSE 3000
+
 CMD ["./echo_grid"]
