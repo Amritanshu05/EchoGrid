@@ -1,4 +1,4 @@
-use echo_grid::{echogrid_route, state::AppStateBuilder};
+use echo_grid::{echogrid_route, state::EchoGridStateBuilder};
 use std::{net::SocketAddr, sync::Arc};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -13,7 +13,7 @@ async fn main() {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    let state = AppStateBuilder::new().build().await.unwrap();
+    let state = EchoGridStateBuilder::new().build().await.unwrap();
 
     let app = echogrid_route(Arc::new(state));
 
