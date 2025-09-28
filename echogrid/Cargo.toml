@@ -10,6 +10,10 @@ path = "src/lib.rs"
 path = "src/main.rs"
 name = "echo_grid"
 
+[features]
+default = []
+persistence = []
+
 [dependencies]
 tokio = { version = "1.44.2", features = ["full"] }
 axum = { version = "0.8.3", features = ["macros", "ws"] }
