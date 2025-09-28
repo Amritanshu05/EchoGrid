@@ -1,4 +1,5 @@
-use std::net::SocketAddr;
+use echo_grid::{echogrid_route, state::AppStateBuilder};
+use std::{net::SocketAddr, sync::Arc};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tokio::main]
@@ -12,7 +13,9 @@ async fn main() {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    let app = echo_grid::build_app().await;
+    let state = AppStateBuilder::new().build().await.unwrap();
+
+    let app = echogrid_route(Arc::new(state));
 
     let addr = std::env::var("ECHO_GRID_SERVICE_ADDR").unwrap();
     let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
