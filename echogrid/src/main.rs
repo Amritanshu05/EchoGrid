@@ -13,7 +13,17 @@ async fn main() {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    let state = EchoGridStateBuilder::new().build().await.unwrap();
+    let state = match EchoGridStateBuilder::new()
+        // .with_mango_db_connection_url()
+        .build()
+        .await
+    {
+        Ok(state) => state,
+        Err(e) => {
+            tracing::error!("Failed to build EchoGridState: {:?}", e);
+            return;
+        }
+    };
 
     let app = echogrid_route(Arc::new(state));
 
