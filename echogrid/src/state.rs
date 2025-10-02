@@ -59,6 +59,12 @@ pub struct EchoGridStateBuilder {
     mongo_config: Option<MongoDbConfig>,
 }
 
+impl Default for EchoGridStateBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl EchoGridStateBuilder {
     pub fn new() -> Self {
         Self {
