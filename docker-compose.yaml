@@ -64,21 +64,21 @@ services:
     networks:
       - chat_network
 
-  user-service:
-    build:
-      context: ./user-service
-      dockerfile: Dockerfile
-    container_name: user-service
-    ports:
-      - "50053:50053"
-    environment:
-      - RUST_LOG=info
-      - GRPC_ADDR=[::]:50053
-      - DATABASE_URL=XXXXXXXXXXXXXXXXXXXXXX
-    networks:
-      - chat_network
-    healthcheck:
-      test: ["CMD", "grpc_health_probe", "-addr=localhost:50053"]
+  # user-service:
+  #   build:
+  #     context: ./user-service
+  #     dockerfile: Dockerfile
+  #   container_name: user-service
+  #   ports:
+  #     - "50053:50053"
+  #   environment:
+  #     - RUST_LOG=info
+  #     - GRPC_ADDR=[::]:50053
+  #     - DATABASE_URL=XXXXXXXXXXXXXXXXXXXXXX
+  #   networks:
+  #     - chat_network
+  #   healthcheck:
+  #     test: ["CMD", "grpc_health_probe", "-addr=localhost:50053"]
 
   echo-grid:
     build:
@@ -87,7 +87,7 @@ services:
     container_name: echo-grid
     ports:
       - "50051:50051"
-      - "3000:3000"
+      - "4001:3000"
     environment:
       - RUST_LOG=debug
       - GRPC_ADDR=[::]:50051

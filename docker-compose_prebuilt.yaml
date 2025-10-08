@@ -1,0 +1,129 @@
+services:
+  scylladb:
+    image: scylladb/scylla:latest
+    container_name: scylla
+    ports:
+      - "9042:9042"
+      - "9160:9160"
+      - "7000:7000"
+      - "7001:7001"
+    volumes:
+      - scylla_data:/var/lib/scylla
+    environment:
+      - SCYLLA_CLUSTER_NAME=chat_cluster
+      - SCYLLA_DC=datacenter1
+      - SCYLLA_RACK=rack1
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - chat_network
+
+  rabbitmq:
+    image: rabbitmq:management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=password
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - chat_network
+
+  chat-service:
+    build:
+      image: sidharthsingh7/echo_grid_chat_service
+    container_name: chat-service
+    ports:
+      - "50052:50052"
+    depends_on:
+      scylladb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - RUST_LOG=info
+      - SCYLLA_HOST=scylladb:9042
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
+      - GRPC_ADDR=[::]:50052
+    healthcheck:
+      test: ["CMD", "grpc_health_probe", "-addr=localhost:50052"]
+    networks:
+      - chat_network
+
+  echo-grid:
+    build:
+      image: sidharthsingh7/echo_grid:persistence
+    container_name: echo-grid
+    ports:
+      - "50051:50051"
+      - "4001:3000"
+    environment:
+      - RUST_LOG=debug
+      - GRPC_ADDR=[::]:50051
+      - USER_SERVICE_ADDR=http://user-service:50053
+      - CHAT_SERVICE_ADDR=http://chat-service:50052
+      - ECHO_GRID_SERVICE_ADDR=0.0.0.0:3000
+    depends_on:
+      chat-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+    networks:
+      - chat_network
+    restart: unless-stopped
+
+  rabbit-consumer:
+    build:
+    image: sidharthsingh7/echo_grid_rabbit_consumer
+    container_name: rabbit-consumer
+    environment:
+      - RUST_LOG=info
+      - SCYLLA_HOST=scylladb:9042
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      scylladb:
+        condition: service_healthy
+    
+    networks:
+      - chat_network
+  
+  # user-service:
+  #   build:
+  #     context: ./user-service
+  #     dockerfile: Dockerfile
+  #   container_name: user-service
+  #   ports:
+  #     - "50053:50053"
+  #   environment:
+  #     - RUST_LOG=info
+  #     - GRPC_ADDR=[::]:50053
+  #     - DATABASE_URL=XXXXXXXXXXXXXXXXXXXXXX
+  #   networks:
+  #     - chat_network
+  #   healthcheck:
+  #     test: ["CMD", "grpc_health_probe", "-addr=localhost:50053"]
+
+volumes:
+  scylla_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+
+networks:
+  chat_network:
+    driver: bridge
