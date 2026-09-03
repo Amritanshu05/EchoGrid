@@ -1,4 +1,4 @@
-DIRS := chat-service echogrid rabbit_consumer user-service
+DIRS := chat-service echogrid user-service
 
 .PHONY: all fmt
 
