@@ -1,4 +1,4 @@
-DIRS := chat-service echogrid user-service
+DIRS := auth-service chat-service echogrid user-service
 
 .PHONY: all fmt
 
