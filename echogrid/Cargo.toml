@@ -5,6 +5,7 @@ edition = "2024"
 description = "A highly reactive chat_server"
 license = "MIT"
 repository = "https://github.com/Amritanshu05/EchoGrid"
+default-run = "echo_grid"
 
 [lib]
 path = "src/lib.rs"
