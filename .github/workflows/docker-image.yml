@@ -33,7 +33,10 @@ jobs:
       - name: Build and push EchoGrid (Persistence) image
         uses: docker/build-push-action@v6
         with:
-          context: ./echogrid
+          # The gateway path-depends on ../sqlite-journal, so the build needs
+          # the repository-root context and the Dockerfile path within it.
+          context: .
+          file: ./echogrid/Dockerfile
           push: true
           tags: sidharthsingh7/echo_grid:persistence
           build-args: |
